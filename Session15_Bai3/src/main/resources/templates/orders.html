@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử Đơn Hàng | Premium Store</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Lịch Sử Đơn Hàng</h1>
+            <p>Kiểm tra và quản lý các đơn hàng của bạn</p>
+        </header>
+
+        <!-- Bộ lọc -->
+        <section class="filter-section">
+            <form th:action="@{/orders}" method="get" class="filter-form">
+                <div class="form-group">
+                    <label for="status">Trạng thái:</label>
+                    <select name="status" id="status" onchange="this.form.submit()">
+                        <option value="ALL" th:selected="${currentStatus == 'ALL'}">Tất cả</option>
+                        <option value="PENDING" th:selected="${currentStatus == 'PENDING'}">Chờ xử lý</option>
+                        <option value="SHIPPING" th:selected="${currentStatus == 'SHIPPING'}">Đang giao</option>
+                        <option value="DELIVERED" th:selected="${currentStatus == 'DELIVERED'}">Đã giao</option>
+                        <option value="CANCELLED" th:selected="${currentStatus == 'CANCELLED'}">Đã hủy</option>
+                    </select>
+                </div>
+                <input type="hidden" name="sortBy" th:value="${currentSortBy}">
+                <input type="hidden" name="direction" th:value="${currentDirection}">
+            </form>
+        </section>
+
+        <!-- Bảng dữ liệu -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            <a th:href="@{/orders(status=${currentStatus}, page=${currentPage}, sortBy='orderNumber', direction=${currentSortBy == 'orderNumber' && currentDirection == 'asc' ? 'desc' : 'asc'})}">
+                                Mã đơn hàng
+                                <span th:if="${currentSortBy == 'orderNumber'}" th:text="${currentDirection == 'asc' ? '↑' : '↓'}"></span>
+                            </a>
+                        </th>
+                        <th>
+                            <a th:href="@{/orders(status=${currentStatus}, page=${currentPage}, sortBy='orderDate', direction=${currentSortBy == 'orderDate' && currentDirection == 'asc' ? 'desc' : 'asc'})}">
+                                Ngày tạo
+                                <span th:if="${currentSortBy == 'orderDate'}" th:text="${currentDirection == 'asc' ? '↑' : '↓'}"></span>
+                            </a>
+                        </th>
+                        <th>
+                            <a th:href="@{/orders(status=${currentStatus}, page=${currentPage}, sortBy='totalAmount', direction=${currentSortBy == 'totalAmount' && currentDirection == 'asc' ? 'desc' : 'asc'})}">
+                                Tổng tiền
+                                <span th:if="${currentSortBy == 'totalAmount'}" th:text="${currentDirection == 'asc' ? '↑' : '↓'}"></span>
+                            </a>
+                        </th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="order : ${orderPage.content}">
+                        <td th:text="${order.orderNumber}" class="font-bold"></td>
+                        <td th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 2, 'POINT')} + ' $'"></td>
+                        <td>
+                            <span th:class="'badge ' + ${order.status.toLowerCase()}" th:text="${order.status}"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${orderPage.content.empty}">
+                        <td colspan="4" class="text-center">Không tìm thấy đơn hàng nào.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Phân trang -->
+        <nav class="pagination" th:if="${orderPage.totalPages > 0}">
+            <ul>
+                <li th:class="${orderPage.first ? 'disabled' : ''}">
+                    <a th:href="@{/orders(status=${currentStatus}, page=${orderPage.number - 1}, sortBy=${currentSortBy}, direction=${currentDirection})}">Trước</a>
+                </li>
+                
+                <li th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}" th:class="${orderPage.number == i ? 'active' : ''}">
+                    <a th:href="@{/orders(status=${currentStatus}, page=${i}, sortBy=${currentSortBy}, direction=${currentDirection})}" th:text="${i + 1}"></a>
+                </li>
+
+                <li th:class="${orderPage.last ? 'disabled' : ''}">
+                    <a th:href="@{/orders(status=${currentStatus}, page=${orderPage.number + 1}, sortBy=${currentSortBy}, direction=${currentDirection})}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</body>
+</html>
